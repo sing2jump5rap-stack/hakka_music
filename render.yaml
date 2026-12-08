@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: hakka-ai-music-studio
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: .

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>客語拼音對照與 AI 歌曲創作互動平台 | Hakka AI Music Studio</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-badge">客家文化 × AI 音樂</span>
+        <h1>客語拼音對照與 AI 歌曲創作互動平台</h1>
+        <p class="subtitle">四縣／海陸腔拼音檢索、多國語發音對照、客語歌詞轉譯與 Suno AI 提示詞生成器</p>
+      </div>
+      <nav class="tab-nav" role="tablist">
+        <button class="tab-btn active" data-tab="dict-tab" role="tab" aria-selected="true">📖 客語多國拼音詞庫</button>
+        <button class="tab-btn" data-tab="converter-tab" role="tab" aria-selected="false">🎙️ 中文歌詞轉客語 & Suno</button>
+        <button class="tab-btn" data-tab="generator-tab" role="tab" aria-selected="false">🎵 AI 歌曲靈感與 Prompt</button>
+        <button class="tab-btn" data-tab="guide-tab" role="tab" aria-selected="false">📘 拼音系統與協作說明</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section id="dict-tab" class="tab-panel active">
+      <div class="panel-header">
+        <h2>客語常用詞彙與多國語拼音對照表</h2>
+        <p>收錄超過 130 組精選客語詞彙（含零、一、二、三、四、五、六、七、八、九、十、百、千、萬等完整數字對照），提供<strong>四縣腔</strong>、<strong>海陸腔</strong>客語拼音，並對照<strong>華語</strong>、<strong>英語</strong>與<strong>日語（假名／羅馬拼音）</strong>，支援即時搜尋與發音朗讀。</p>
+      </div>
+
+      <div class="filter-bar card">
+        <div class="search-group">
+          <label for="search-input">關鍵字搜尋（漢字 / 客拼 / 華語 / 英文 / 日文）</label>
+          <input type="text" id="search-input" placeholder="例如：食飽吂、桐花、感謝、ありがとう、thank..." />
+        </div>
+        <div class="select-group">
+          <label for="category-select">詞彙分類篩選</label>
+          <select id="category-select">
+            <option value="all">全部類別</option>
+            <option value="問候日常">問候與日常用語</option>
+            <option value="飲食文化">客家飲食與美食</option>
+            <option value="自然風景">山林自然與桐花</option>
+            <option value="情感抒發">情感、思念與愛情</option>
+            <option value="節慶文化">歲時節慶與傳統文化</option>
+            <option value="音樂創作">音樂創作常用詞</option>
+            <option value="數字量詞">數字、位數與量詞（零～一萬）</option>
+          </select>
+        </div>
+        <div class="dialect-toggle">
+          <label>操作</label>
+          <div class="btn-group">
+            <button type="button" id="reset-filter-btn" class="btn btn-outline">清除篩選</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <span>目前顯示：<strong id="result-count">0</strong> 筆詞彙</span>
+        <span class="hint">點擊「🔊」可聆聽語音示範，點擊「➕ 寫詞」可直接帶入創作區</span>
+      </div>
+
+      <div class="table-wrapper card">
+        <table class="dict-table">
+          <thead>
+            <tr>
+              <th>客語漢字</th>
+              <th>四縣腔拼音</th>
+              <th>海陸腔拼音</th>
+              <th>華語對照</th>
+              <th>英語 (English)</th>
+              <th>日語 (日本語 / 羅馬字)</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="dict-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="converter-tab" class="tab-panel">
+      <div class="panel-header">
+        <h2>中文歌詞轉譯客語拼音 & Suno 多國語言格式轉換器</h2>
+        <p>輸入中文歌詞段落，系統自動比對詞庫轉換為<strong>客語漢字建議</strong>與<strong>四縣／海陸拼音標註</strong>，並一鍵封裝為支援 <strong>Suno AI（v3.5 / v4）多國語言歌詞標籤格式</strong>。</p>
+      </div>
+
+      <div class="converter-grid">
+        <div class="card">
+          <div class="card-title-row">
+            <h3>1. 輸入中文歌詞草稿</h3>
+            <button type="button" id="load-sample-lyrics-btn" class="btn btn-sm btn-outline">載入範例歌詞</button>
+          </div>
+          <p class="helper-text">可使用 [Verse]、[Chorus]、[Bridge] 段落標籤，或直接貼上中文歌詞。</p>
+          <textarea id="zh-lyrics-input" rows="10" placeholder="請輸入中文歌詞，例如：
+[Verse 1]
+山風吹過桐花開
+媽媽煮的擂茶香
+小女孩唱歌真好聽
+
+[Chorus]
+感謝有你陪伴我
+一起走在故鄉的山路
+客家的歌聲傳到遠方"></textarea>
+
+          <div class="converter-options">
+            <div class="option-item">
+              <label for="conv-dialect">目標客語腔調：</label>
+              <select id="conv-dialect">
+                <option value="sixian">四縣腔 (Sixian)</option>
+                <option value="hailu">海陸腔 (Hailu)</option>
+              </select>
+            </div>
+            <div class="option-item">
+              <label for="suno-lang-mix">Suno 多國語言混搭模式：</label>
+              <select id="suno-lang-mix">
+                <option value="hakka-only">純客語發音標註 (Hakka + Phonetic)</option>
+                <option value="hakka-zh">客華雙語交織 (Hakka + Mandarin)</option>
+                <option value="hakka-en">客英跨界流行 (Hakka + English Hook)</option>
+                <option value="hakka-ja">客日民謠抒情 (Hakka + Japanese Verse)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="convert-lyrics-btn" class="btn btn-primary">✨ 轉換客語拼音與 Suno 格式</button>
+            <button type="button" id="clear-lyrics-btn" class="btn btn-outline">清空內容</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h3>2. 客語對照與 Suno AI 多國語言歌詞輸出</h3>
+            <button type="button" class="btn btn-sm btn-secondary copy-btn" data-target="suno-lyrics-output">📋 複製歌詞</button>
+          </div>
+          <div class="output-tabs">
+            <button type="button" class="sub-tab active" data-out="suno-format">Suno AI 結構化歌詞格式</button>
+            <button type="button" class="sub-tab" data-out="phonetic-guide">逐句客語拼音對照表</button>
+          </div>
+
+          <div id="suno-format-box" class="out-box active">
+            <textarea id="suno-lyrics-output" rows="12" readonly placeholder="點擊左側「轉換客語拼音與 Suno 格式」後，這裡將產生可直接貼入 Suno Custom Mode 的多國語言歌詞與發音提示..."></textarea>
+          </div>
+
+          <div id="phonetic-guide-box" class="out-box">
+            <div id="phonetic-breakdown" class="breakdown-list">
+              <p class="empty-msg">尚未進行轉換，請先在左側輸入中文歌詞並點擊轉換。</p>
+            </div>
+          </div>
+
+          <div class="suno-tip-box">
+            <strong>💡 Suno AI 多國語言演唱技巧：</strong>
+            <span>在 Suno Custom Mode 中，於 Style of Music 加入 <code>Hakka folk, Taiwanese Hakka vocals</code>，並於歌詞括號內保留羅馬拼音輔助（如 <code>(ngai oi ngi)</code>），可大幅提升 AI 唱出客語韻味的準確度！</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="generator-tab" class="tab-panel">
+      <div class="panel-header">
+        <h2>客語 AI 歌曲創作靈感與 Suno Prompt 生成器</h2>
+        <p>選擇創作主題、音樂曲風、客語腔調與多國語言編排，一鍵生成完整的<strong>歌曲企劃</strong>、<strong>示範客語歌詞（含拼音）</strong>與<strong>英文 Suno Style Prompt</strong>。</p>
+      </div>
+
+      <div class="generator-layout">
+        <div class="card config-card">
+          <h3>創作參數設定</h3>
+          <div class="form-group">
+            <label for="song-theme">1. 歌曲主題</label>
+            <select id="song-theme">
+              <option value="tung-blossom">五月桐花與山城記憶 (Tung Blossom & Mountain Town)</option>
+              <option value="hometown-food">阿姆的灶下與客家美食 (Mother's Kitchen & Hakka Cuisine)</option>
+              <option value="youth-dream">離鄉打拚與青年返鄉 (Youth Dreams & Returning Home)</option>
+              <option value="tea-mountain">茶山採茶與自然療癒 (Tea Mountain & Nature Healing)</option>
+              <option value="modern-love">跨文化浪漫情歌 (Cross-Cultural Modern Love)</option>
+              <option value="festival-joy">天穿日與客家慶典歡歌 (Hakka Festival & Celebration)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="song-genre">2. 音樂曲風 (Genre & Vibe)</label>
+            <select id="song-genre">
+              <option value="folk-acoustic">溫暖民謠木吉他 (Warm Acoustic Folk, Fingerpicking)</option>
+              <option value="city-pop">復古都會 City Pop (80s Japanese/Taiwanese City Pop, Groove)</option>
+              <option value="hiphop-trap">客語嘻哈饒舌 (Boom Bap / Melodic Hip-Hop, Traditional Samples)</option>
+              <option value="indie-rock">獨立搖滾樂團 (Indie Rock, Anthemic Chorus, Electric Guitar)</option>
+              <option value="lofi-chill">Lo-Fi 抒情節奏藍調 (Lo-Fi R&B, Chill Beats, Rain & Guzheng)</option>
+              <option value="electronic-folk">客家山歌電音融合 (Traditional Hakka Mountain Song + Electronic Downtempo)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="song-dialect">3. 主唱腔調與語言配置</label>
+            <select id="song-dialect">
+              <option value="sixian-en">四縣腔客語 + 英語副歌 (Sixian Hakka + English)</option>
+              <option value="hailu-zh">海陸腔客語 + 華語橋段 (Hailu Hakka + Mandarin)</option>
+              <option value="sixian-ja">四縣腔客語 + 日語和聲 (Sixian Hakka + Japanese)</option>
+              <option value="pure-hakka">純正四縣／海陸雙腔對唱 (Pure Hakka Duet)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="vocal-type">4. 人聲聲線設定</label>
+            <select id="vocal-type">
+              <option value="Warm female vocal, clear articulation, emotional">溫柔女聲 (Warm Female Vocal)</option>
+              <option value="Soulful male baritone, acoustic storytelling">磁性男中音 (Soulful Male Baritone)</option>
+              <option value="Male and female duet, rich vocal harmonies">男女對唱與和聲 (Male & Female Duet)</option>
+              <option value="Youthful energetic rap and melodic singing">年輕活力說唱混搭 (Youthful Rap & Singing)</option>
+            </select>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="generate-song-btn" class="btn btn-primary btn-block">🎲 生成完整創作企劃與 Prompt</button>
+            <button type="button" id="random-idea-btn" class="btn btn-outline btn-block">🔀 隨機抽籤靈感</button>
+          </div>
+        </div>
+
+        <div class="result-column">
+          <div class="card result-card">
+            <div class="card-title-row">
+              <h3>🎯 Suno AI Style of Music Prompt（英文風格提示詞）</h3>
+              <button type="button" class="btn btn-sm btn-secondary copy-btn" data-target="style-prompt-out">📋 複製 Style Prompt</button>
+            </div>
+            <textarea id="style-prompt-out" rows="3" readonly></textarea>
+          </div>
+
+          <div class="card result-card">
+            <div class="card-title-row">
+              <h3>📝 生成歌曲企劃與示範歌詞（含客語拼音與多國語段落）</h3>
+              <button type="button" class="btn btn-sm btn-secondary copy-btn" data-target="song-lyrics-out">📋 複製完整歌詞</button>
+            </div>
+            <div id="song-meta-badges" class="meta-badges"></div>
+            <textarea id="song-lyrics-out" rows="15" readonly></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="guide-tab" class="tab-panel">
+      <div class="panel-header">
+        <h2>客語拼音對照規範與四階段開發說明</h2>
+        <p>本系統依據中華民國教育部《臺灣客語拼音方案》建置，協助創作者快速掌握四縣腔與海陸腔的聲韻調差異。</p>
+      </div>
+
+      <div class="guide-grid">
+        <div class="card">
+          <h3>四縣腔 vs. 海陸腔 聲調對照速查</h3>
+          <table class="dict-table compact">
+            <thead>
+              <tr>
+                <th>調類</th>
+                <th>四縣腔調值（標調符號）</th>
+                <th>海陸腔調值（標調符號）</th>
+                <th>例字（四縣 / 海陸）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>陰平</td>
+                <td>24（ˇ，如：fongˇ）</td>
+                <td>53（ˋ，如：fongˋ）</td>
+                <td>風 fongˇ / fongˋ</td>
+              </tr>
+              <tr>
+                <td>陽平</td>
+                <td>11（ˋ，如：nginˋ）</td>
+                <td>55（無符號，如：ngin）</td>
+                <td>人 nginˋ / ngin</td>
+              </tr>
+              <tr>
+                <td>上聲</td>
+                <td>31（ˋ / ˊ，依版本標示）</td>
+                <td>24（ˇ，如：suiˇ）</td>
+                <td>水 suiˋ / suiˇ</td>
+              </tr>
+              <tr>
+                <td>去聲</td>
+                <td>55（無符號，如：hi）</td>
+                <td>陰去 11 / 陽去 33</td>
+                <td>去 hi / hiˋ</td>
+              </tr>
+              <tr>
+                <td>陰入</td>
+                <td>2（ˋ，如：sidˋ）</td>
+                <td>5（如：shid）</td>
+                <td>食 sidˋ / shid</td>
+              </tr>
+              <tr>
+                <td>陽入</td>
+                <td>5（如：ngid）</td>
+                <td>2（ˋ，如：ngidˋ）</td>
+                <td>日 ngid / ngidˋ</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>專案四階段實作架構</h3>
+          <ul class="milestone-list">
+            <li><strong>階段一：需求拆解與規格設計</strong> — 確立三大核心模組（多國語客語詞庫、中文歌詞轉客拼與 Suno 格式器、AI 曲風靈感生成器）。</li>
+            <li><strong>階段二：純前端互動網頁開發</strong> — 採用 Vanilla HTML5 / CSS3 / ES6+ JavaScript 建構零後端依賴、毫秒級即時搜尋與 Web Speech API 語音朗讀功能。</li>
+            <li><strong>階段三：GitHub 雲端版本控制</strong> — 結構化專案目錄、撰寫詳盡 README.md 與 .gitignore，確保程式碼可維護與可重現。</li>
+            <li><strong>階段四：Render 雲端靜態部署</strong> — 透過 Render Static Site 自動化建置（Publish Directory: <code>.</code>），提供 HTTPS 公開存取網址。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">已複製到剪貼簿！</div>
+
+  <footer class="app-footer">
+    <div class="container">
+      <p>客語拼音對照與 AI 歌曲創作互動平台 | 結合客家語言文化保存與生成式 AI 音樂創作</p>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
